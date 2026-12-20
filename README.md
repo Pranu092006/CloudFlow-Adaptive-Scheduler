@@ -86,3 +86,22 @@ flowchart TD
     H --> I[SQLite Database]
     I --> J[Dashboard and History]
     J --> K[Performance Comparison and CSV Export]
+
+---
+
+## Application Screenshots
+
+### Login Page
+![Login Page](screenshots/login.png)
+
+### Dashboard
+![Dashboard](screenshots/dashboard.png)
+
+### Task Management
+![Task Management](screenshots/tasks.png)
+
+### Virtual Machine Management
+![Virtual Machines](screenshots/virtual-machines.png)
+
+### Algorithm Comparison
+![Algorithm Comparison](screenshots/algorithm-comparison.png)
