@@ -61,3 +61,28 @@ Measured with the app's own engine on **30 held-out workloads** (loads 0.5/0.8/1
 ## Troubleshooting
 * `pip` fails: run `py -m pip install numpy flask pywebview` in a terminal and read the error. If the window does not open, the app falls back to your browser at http://127.0.0.1:8765.
 * Startup errors show a message box and are logged to `%APPDATA%\CloudFlow\cloudflow.log`.
+
+---
+
+## System Architecture
+
+The CloudFlow system consists of a desktop interface, Flask backend,
+scheduling engine, optimization algorithms and SQLite database.
+
+```mermaid
+flowchart TD
+    A[User] --> B[CloudFlow Desktop Application]
+    B --> C[Flask Backend - server.py]
+    C --> D[Scheduling Engine - engine.py]
+
+    D --> E[Baseline Algorithms]
+    D --> F[DQN Scheduler]
+    D --> G[Hybrid DQN-GA-PSO]
+
+    E --> H[Scheduling Results]
+    F --> H
+    G --> H
+
+    H --> I[SQLite Database]
+    I --> J[Dashboard and History]
+    J --> K[Performance Comparison and CSV Export]
