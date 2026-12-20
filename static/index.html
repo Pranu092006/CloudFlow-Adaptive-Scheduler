@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CloudFlow – Adaptive Cloud Task Scheduler</title>
+<style>
+:root{--bg:#0a1128;--panel:#111b3a;--panel2:#16224a;--line:#24336a;--tx:#e8edff;--mu:#93a1d0;--pri:#3b82f6;--pri2:#60a5fa;--ok:#22c55e;--bad:#ef4444;--warn:#f59e0b}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+button,input,select{font:inherit}a{color:var(--pri2)}
+.btn{background:var(--pri);color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:600}.btn:hover{background:#2563eb}
+.btn.sec{background:var(--panel2);border:1px solid var(--line);color:var(--tx)}.btn.red{background:#7f1d1d}.btn:disabled{opacity:.5;cursor:default}
+.btn.sm{padding:4px 9px;font-size:12px}
+input,select{background:#0c1635;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+label{display:block;color:var(--mu);font-size:12px;margin:10px 0 4px}
+#login{display:flex;align-items:center;justify-content:center;height:100%;background:radial-gradient(circle at 30% 20%,#17306e,#0a1128 60%)}
+.lbox{width:390px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:30px;box-shadow:0 20px 60px #0008}
+.logo{font-size:24px;font-weight:800;letter-spacing:.5px}.logo b{color:var(--pri2)}.sub{color:var(--mu);font-size:12px;margin-bottom:18px}
+.pw{position:relative}.pw span{position:absolute;right:10px;top:9px;cursor:pointer;color:var(--mu);font-size:12px;user-select:none}
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{flex:1}
+#app{display:none;height:100%}.side{width:220px;background:var(--panel);border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column}
+.side nav{flex:1;margin-top:18px}.side a{display:block;padding:10px 12px;border-radius:8px;color:var(--mu);cursor:pointer;text-decoration:none;margin-bottom:3px}
+.side a.on,.side a:hover{background:var(--panel2);color:#fff}.side a.on{border-left:3px solid var(--pri)}
+.main{flex:1;overflow:auto;padding:22px 28px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+h2{margin:0 0 4px;font-size:22px}h3{margin:0 0 10px;font-size:15px}.mu{color:var(--mu)}
+.grid{display:grid;gap:14px}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.kpi .v{font-size:26px;font-weight:800;margin-top:4px}.kpi .l{color:var(--mu);font-size:12px;text-transform:uppercase;letter-spacing:.6px}.kpi .s{font-size:11px;color:var(--mu)}
+table{width:100%;border-collapse:collapse}th,td{padding:7px 9px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--mu);font-size:11px;text-transform:uppercase;position:sticky;top:0;background:var(--panel)}
+.scroll{max-height:380px;overflow:auto}td.best,.best{color:var(--ok);font-weight:700}
+.bar{display:flex;align-items:center;gap:8px;margin:5px 0}.bar .n{width:150px;font-size:12px;color:var(--mu)}.bar .t{flex:1;background:#0c1635;border-radius:6px;height:20px;overflow:hidden}
+.bar .f{height:100%;background:var(--pri);border-radius:6px}.bar .f.b{background:var(--ok)}.bar .x{width:96px;font-size:12px;text-align:right}
+.msg{padding:9px 12px;border-radius:8px;margin:10px 0;font-size:13px}.msg.err{background:#3b1219;border:1px solid #7f1d1d}.msg.ok{background:#0f2e1c;border:1px solid #166534}.msg.info{background:#10244f;border:1px solid var(--line)}
+.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.row>div{flex:1;min-width:110px}.chk{display:flex;gap:8px;align-items:center;margin:5px 0;color:var(--tx);font-size:13px}.chk input{width:auto}
+.prog{height:14px;background:#0c1635;border-radius:8px;overflow:hidden;margin:10px 0}.prog div{height:100%;background:linear-gradient(90deg,var(--pri),var(--pri2));width:0;transition:width .3s}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11px;background:var(--panel2)}.pill.g{background:#0f2e1c;color:var(--ok)}.pill.r{background:#3b1219;color:#fca5a5}
+svg text{fill:var(--mu);font-size:10px}
+</style></head><body>
+<div id="login"><div class="lbox">
+ <div class="logo">Cloud<b>Flow</b></div><div class="sub">Adaptive multi-objective cloud task scheduling · DQN + GA + PSO</div>
+ <div class="tabs"><button class="btn" id="tl" onclick="authMode('login')">Login</button><button class="btn sec" id="tr" onclick="authMode('register')">Register</button></div>
+ <label>Username</label><input id="lu" autocomplete="username"><label>Password</label>
+ <div class="pw"><input id="lp" type="password" autocomplete="current-password"><span onclick="togglePw()" id="eye">show</span></div>
+ <div id="lc" style="display:none"><label>Confirm password</label><input id="lp2" type="password"></div>
+ <div id="lm"></div><button class="btn" style="width:100%;margin-top:14px" id="lgo" onclick="doAuth()">Login</button>
+ <div class="sub" style="margin-top:12px">Passwords are stored as salted scrypt hashes in a local SQLite database.</div>
+</div></div>
+<div id="app"><div style="display:flex;height:100%">
+ <div class="side"><div class="logo">Cloud<b>Flow</b></div><div class="sub" style="margin:0">Task scheduler</div>
+  <nav id="nav"></nav><div class="mu" style="font-size:12px;margin-bottom:8px">Signed in as <b id="who"></b></div><button class="btn sec" onclick="logout()">Logout</button></div>
+ <div class="main" id="main"></div></div></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let TOKEN=null,USER=null,PAGE='dashboard',MODE='login',JOB=null,selTasks=new Set(),ALGOS=['FCFS','Min-Min','GA','PSO','DRL (DQN)','Hybrid DRL-GA-PSO'];
+async function api(path,method='GET',body){
+  const o={method,headers:{'Content-Type':'application/json'}};if(TOKEN)o.headers.Authorization='Bearer '+TOKEN;if(body!==undefined)o.body=JSON.stringify(body);
+  let r;try{r=await fetch(path,o)}catch(e){throw new Error('Cannot reach the CloudFlow backend. Please restart the application.')}
+  let j={};try{j=await r.json()}catch(e){}
+  if(r.status===401&&TOKEN){logout(true);throw new Error(j.error||'Session expired.')}
+  if(!r.ok)throw new Error(j.error||('Request failed ('+r.status+')'));return j}
+const fmt=(v,d=2)=>v==null?'–':Number(v).toLocaleString(undefined,{maximumFractionDigits:d,minimumFractionDigits:d});
+function msg(id,t,k='err'){const e=$('#'+id);if(e)e.innerHTML=t?`<div class="msg ${k}">${esc(t)}</div>`:''}
+/* ---------- auth ---------- */
+function authMode(m){MODE=m;$('#tl').className='btn'+(m==='login'?'':' sec');$('#tr').className='btn'+(m==='register'?'':' sec');$('#lc').style.display=m==='register'?'block':'none';$('#lgo').textContent=m==='login'?'Login':'Create account';msg('lm','')}
+function togglePw(){const p=$('#lp'),s=p.type==='password';p.type=s?'text':'password';$('#lp2').type=p.type;$('#eye').textContent=s?'hide':'show'}
+async function doAuth(){
+  const u=$('#lu').value,p=$('#lp').value;if(MODE==='register'&&p!==$('#lp2').value)return msg('lm','Passwords do not match.');
+  $('#lgo').disabled=true;try{const j=await api(MODE==='login'?'/api/login':'/api/register','POST',{username:u,password:p});TOKEN=j.token;USER=j.user;try{sessionStorage.setItem('cf',TOKEN)}catch(e){}enter()}
+  catch(e){msg('lm',e.message)}finally{$('#lgo').disabled=false}}
+['lu','lp','lp2'].forEach(i=>$('#'+i).addEventListener('keydown',e=>{if(e.key==='Enter')doAuth()}));
+function enter(){$('#login').style.display='none';$('#app').style.display='block';$('#who').textContent=USER.name;go('dashboard')}
+function logout(silent){if(!silent&&TOKEN)api('/api/logout','POST').catch(()=>{});TOKEN=null;try{sessionStorage.removeItem('cf')}catch(e){}$('#app').style.display='none';$('#login').style.display='flex';$('#lp').value=''}
+/* ---------- nav ---------- */
+const PAGES=[['dashboard','Dashboard'],['tasks','Tasks'],['vms','Virtual Machines'],['run','Run Scheduling'],['results','Results & History'],['compare','Algorithm Comparison']];
+function go(p){PAGE=p;$('#nav').innerHTML=PAGES.map(([k,n])=>`<a class="${k===p?'on':''}" onclick="go('${k}')">${n}</a>`).join('');({dashboard,tasks,vms,run,results,compare})[p]().catch(e=>{$('#main').innerHTML=`<div class="msg err">${esc(e.message)}</div>`})}
+const head=(t,s)=>`<div class="top"><div><h2>${t}</h2><div class="mu">${s||''}</div></div></div>`;
+const kpi=(l,v,s)=>`<div class="card kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s||''}</div></div>`;
+/* ---------- charts ---------- */
+const BETTER={makespan_s:'low',energy_kwh:'low',sla_viol:'low',wait_s:'low',avg_exec_s:'low',utilization:'high',throughput:'high'};
+function bestSet(runs,k){const v=runs.map(r=>r[k]);const b=BETTER[k]==='low'?Math.min(...v):Math.max(...v);return new Set(runs.filter(r=>Math.abs(r[k]-b)<=Math.abs(b)*1e-6+1e-12).map(r=>r.algorithm))}
+function bars(runs,k,unit,d=2){const bs=bestSet(runs,k),mx=Math.max(...runs.map(r=>r[k]),1e-12),all=bs.size===runs.length;
+  return runs.map(r=>`<div class="bar"><div class="n">${esc(r.algorithm)}</div><div class="t"><div class="f ${bs.has(r.algorithm)&&!all?'b':''}" style="width:${Math.max(1,100*r[k]/mx)}%"></div></div><div class="x">${fmt(r[k],d)}${unit}</div></div>`).join('')}
+/* ---------- dashboard ---------- */
+async function dashboard(){const d=await api('/api/dashboard'),l=d.last;
+ $('#main').innerHTML=head('Dashboard','Live summary from your tasks, VMs and the most recent scheduling run')+
+ `<div class="grid g4">${kpi('Tasks submitted',d.tasks)}${kpi('Scheduled (last run)',l?d.scheduled:'–')}${kpi('Pending (not yet scheduled)',l?d.pending:d.tasks)}${kpi('Deadline violations (last run)',l?d.violated:'–',l?'tasks finishing after their deadline':'run a schedule first')}</div>
+ <div class="grid g4" style="margin-top:14px">${kpi('Virtual machines',d.vms,d.active_vms+' active')}${kpi('Avg resource utilization',l?fmt(l.utilization)+' %':'–',l?l.algorithm:'')}${kpi('Makespan',l?fmt(l.makespan_s)+' s':'–',l?l.algorithm:'')}${kpi('Energy',l?fmt(l.energy_kwh,4)+' kWh':'–',l?'SLA violation rate '+fmt(l.sla_viol)+' %':'')}</div>
+ <div class="grid g2" style="margin-top:14px"><div class="card"><h3>Recent runs</h3>${d.recent.length?`<table><tr><th>Time</th><th>Algorithm</th><th>Makespan s</th><th>SLA %</th><th>kWh</th></tr>${d.recent.map(r=>`<tr><td>${esc(r.created)}</td><td>${esc(r.algorithm)}</td><td>${fmt(r.makespan_s)}</td><td>${fmt(r.sla_viol)}</td><td>${fmt(r.energy_kwh,4)}</td></tr>`).join('')}</table>`:'<div class="mu">No runs yet. Go to <b>Run Scheduling</b>.</div>'}</div>
+ <div class="card"><h3>Getting started</h3><ol class="mu" style="padding-left:18px;margin:0"><li>Tasks page: upload a CSV, generate a workload, or add tasks.</li><li>VMs page: review or edit the VM fleet.</li><li>Run Scheduling: tick algorithms, press Run.</li><li>Compare / Results: charts, tables, CSV export.</li></ol>
+ ${d.tasks==0?'<div class="msg info">You have no tasks yet.</div>':''}</div></div>`}
+/* ---------- tasks ---------- */
+async function tasks(){const {tasks:T}=await api('/api/tasks');selTasks=new Set([...selTasks].filter(i=>T.some(t=>t.task_id===i)));
+ $('#main').innerHTML=head('Tasks',T.length+' tasks stored')+`<div id="tm"></div>
+ <div class="grid g2"><div class="card"><h3>Add / edit task</h3><input type="hidden" id="tid"><div class="row"><div><label>Name</label><input id="tn" placeholder="auto"></div><div><label>Type</label><select id="tt"><option value="1">CPU-intensive</option><option value="0">I/O-intensive</option></select></div></div>
+  <div class="row"><div><label>Arrival time (s)</label><input id="ta" type="number" step="any" value="0"></div><div><label>Length (MI)</label><input id="tl2" type="number" step="any" value="3000"></div><div><label>Deadline (s)</label><input id="td" type="number" step="any" value="30"></div><div><label>Memory (GB)</label><input id="tm2" type="number" step="any" value="0"></div></div>
+  <div style="margin-top:12px"><button class="btn" onclick="saveTask()" id="tsave">Add task</button> <button class="btn sec" onclick="tasks()">Clear form</button></div>
+  <div class="mu" style="font-size:11px;margin-top:6px">Memory is stored but the original scheduling model uses CPU length, arrival and deadline only.</div></div>
+ <div class="card"><h3>Bulk input</h3><label>Upload CSV (columns: arrival_s, length_MI, deadline_s; optional name/task_id, type, memory)</label><input type="file" id="tf" accept=".csv"><button class="btn" style="margin-top:8px" onclick="upCsv()">Import CSV</button>
+  <label style="margin-top:16px">Or generate with your project's workload generator</label><div class="row"><div><label>Tasks</label><input id="gn" type="number" value="100"></div><div><label>Load</label><input id="gl" type="number" step="0.1" value="0.8"></div><div><label>Seed</label><input id="gs" type="number" value="1"></div></div>
+  <div style="margin-top:8px"><button class="btn" onclick="genTasks()">Generate</button> <button class="btn red" onclick="clearTasks()">Delete all tasks</button></div></div></div>
+ <div class="card" style="margin-top:14px"><div class="row" style="justify-content:space-between"><h3>Task list</h3><div class="mu" id="selinfo"></div></div><div class="scroll"><table><tr><th><input type="checkbox" onchange="selAll(this.checked)"></th><th>Name</th><th>Type</th><th>Arrival</th><th>Length MI</th><th>Deadline</th><th>Mem GB</th><th></th></tr>
+ ${T.slice(0,1000).map(t=>`<tr><td><input type="checkbox" ${selTasks.has(t.task_id)?'checked':''} onchange="selT(${t.task_id},this.checked)"></td><td>${esc(t.name)}</td><td>${t.ttype?'CPU':'I/O'}</td><td>${fmt(t.arrival,3)}</td><td>${fmt(t.length)}</td><td>${fmt(t.deadline,3)}</td><td>${t.memory_gb}</td><td><button class="btn sm sec" onclick='editTask(${JSON.stringify(t)})'>Edit</button> <button class="btn sm red" onclick="delTask(${t.task_id})">Delete</button></td></tr>`).join('')}</table></div>${T.length>1000?'<div class="mu">Showing first 1000 of '+T.length+'.</div>':''}</div>`;
+ window._T=T;selInfo()}
+function selInfo(){const e=$('#selinfo');if(e)e.textContent=selTasks.size?selTasks.size+' ticked (Run page can schedule only these)':'Tick tasks to schedule only a subset; none ticked = all tasks'}
+function selT(i,c){c?selTasks.add(i):selTasks.delete(i);selInfo()}function selAll(c){selTasks=new Set(c?window._T.map(t=>t.task_id):[]);tasks()}
+function editTask(t){$('#tid').value=t.task_id;$('#tn').value=t.name;$('#tt').value=t.ttype?1:0;$('#ta').value=t.arrival;$('#tl2').value=t.length;$('#td').value=t.deadline;$('#tm2').value=t.memory_gb;$('#tsave').textContent='Save changes';window.scrollTo(0,0)}
+async function saveTask(){const id=$('#tid').value,b={name:$('#tn').value,ttype:$('#tt').value,arrival:$('#ta').value,length:$('#tl2').value,deadline:$('#td').value,memory_gb:$('#tm2').value};
+ try{id?await api('/api/tasks/'+id,'PUT',b):await api('/api/tasks','POST',b);await tasks();msg('tm',id?'Task updated.':'Task added.','ok')}catch(e){msg('tm',e.message)}}
+async function delTask(i){await api('/api/tasks/'+i,'DELETE');selTasks.delete(i);tasks()}
+async function clearTasks(){if(!confirm('Delete ALL tasks?'))return;await api('/api/tasks','DELETE');selTasks.clear();tasks()}
+function upCsv(){const f=$('#tf').files[0];if(!f)return msg('tm','Choose a CSV file first.');const r=new FileReader();r.onload=async()=>{try{const j=await api('/api/tasks/upload','POST',{csv:r.result});await tasks();msg('tm','Imported '+j.imported+' tasks.','ok')}catch(e){msg('tm',e.message)}};r.readAsText(f)}
+async function genTasks(){try{const j=await api('/api/tasks/generate','POST',{n:$('#gn').value,load:$('#gl').value,seed:$('#gs').value});await tasks();msg('tm','Generated '+j.generated+' tasks.','ok')}catch(e){msg('tm',e.message)}}
+/* ---------- VMs ---------- */
+async function vms(){const {vms:V}=await api('/api/vms');
+ $('#main').innerHTML=head('Virtual Machines','Configure the fleet. Utilization and task counts come from the most recent run.')+`<div id="vm"></div>
+ <div class="card"><h3>Add / edit VM</h3><input type="hidden" id="vid"><div class="row"><div><label>Name</label><input id="vn"></div><div><label>CPU (MIPS)</label><input id="vc" type="number" value="1000"></div><div><label>Memory (GB)</label><input id="vmem" type="number" value="8"></div><div><label>Bandwidth (Mbps)</label><input id="vb" type="number" value="100"></div><div><label>Power (W)</label><input id="vp" type="number" value="90"></div></div>
+ <div style="margin-top:12px"><button class="btn" id="vsave" onclick="saveVm()">Add VM</button></div><div class="mu" style="font-size:11px;margin-top:6px">The scheduling model uses CPU (MIPS) and power. Memory and bandwidth are stored for your records. DQN/Hybrid need exactly 8 active VMs.</div></div>
+ <div class="card" style="margin-top:14px"><table><tr><th>Name</th><th>MIPS</th><th>Mem GB</th><th>BW Mbps</th><th>Power W</th><th>Status</th><th>Tasks (last run)</th><th>Utilization (last run)</th><th></th></tr>
+ ${V.map(v=>`<tr><td>${esc(v.name)}</td><td>${v.mips}</td><td>${v.memory_gb}</td><td>${v.bandwidth_mbps}</td><td>${v.power_w}</td><td><span class="pill ${v.active?'g':'r'}">${v.active?'available':'off'}</span></td><td>${v.tasks}</td><td style="min-width:150px"><div class="bar" style="margin:0"><div class="t"><div class="f" style="width:${Math.min(100,v.util)}%"></div></div><div class="x">${fmt(v.util,1)}%</div></div></td>
+ <td><button class="btn sm sec" onclick='editVm(${JSON.stringify(v)})'>Edit</button> <button class="btn sm sec" onclick="togVm(${v.vm_id},${v.active?0:1})">${v.active?'Switch off':'Switch on'}</button> <button class="btn sm red" onclick="delVm(${v.vm_id})">Delete</button></td></tr>`).join('')}</table></div>`}
+function editVm(v){$('#vid').value=v.vm_id;$('#vn').value=v.name;$('#vc').value=v.mips;$('#vmem').value=v.memory_gb;$('#vb').value=v.bandwidth_mbps;$('#vp').value=v.power_w;$('#vsave').textContent='Save changes'}
+async function saveVm(){const id=$('#vid').value,b={name:$('#vn').value,mips:$('#vc').value,memory_gb:$('#vmem').value,bandwidth_mbps:$('#vb').value,power_w:$('#vp').value};try{id?await api('/api/vms/'+id,'PUT',b):await api('/api/vms','POST',b);await vms()}catch(e){msg('vm',e.message)}}
+async function togVm(i,a){await api('/api/vms/'+i,'PUT',{active:a});vms()}async function delVm(i){if(confirm('Delete this VM?')){await api('/api/vms/'+i,'DELETE');vms()}}
+/* ---------- run ---------- */
+async function run(){const [{tasks:T},{vms:V}]=await Promise.all([api('/api/tasks'),api('/api/vms')]);const A=V.filter(v=>v.active);
+ $('#main').innerHTML=head('Run Scheduling','Select algorithms, tasks and VMs, then run. Metrics are computed by your existing scheduling code.')+`<div id="rm"></div>
+ <div class="grid g3"><div class="card"><h3>Algorithms</h3>${ALGOS.map(a=>`<label class="chk"><input type="checkbox" class="alg" value="${esc(a)}" ${['FCFS','Min-Min','GA','PSO','DRL (DQN)','Hybrid DRL-GA-PSO'].includes(a)?'checked':''}>${esc(a)}</label>`).join('')}<div class="mu" style="font-size:11px">Tick several to compare them on the same data.</div></div>
+ <div class="card"><h3>Tasks</h3><label class="chk"><input type="radio" name="ts" value="all" checked>All tasks (${T.length})</label><label class="chk"><input type="radio" name="ts" value="sel" ${selTasks.size?'':'disabled'}>Only ticked tasks (${selTasks.size})</label></div>
+ <div class="card"><h3>Virtual machines (${A.length} available)</h3><div class="scroll" style="max-height:190px">${A.map(v=>`<label class="chk"><input type="checkbox" class="vmc" value="${v.vm_id}" checked>${esc(v.name)} <span class="mu">${v.mips} MIPS · ${v.power_w} W</span></label>`).join('')||'<div class="mu">No active VMs.</div>'}</div></div></div>
+ <div class="card" style="margin-top:14px"><div class="row"><button class="btn" id="rgo" onclick="startRun()">▶ Run scheduling</button><button class="btn red" id="rstop" onclick="stopRun()" disabled>■ Stop</button><div class="mu" id="rstat">Idle</div></div><div class="prog"><div id="rbar"></div></div><div id="rout"></div></div>`}
+async function startRun(){msg('rm','');const algorithms=[...document.querySelectorAll('.alg:checked')].map(e=>e.value),vm_ids=[...document.querySelectorAll('.vmc:checked')].map(e=>+e.value),sel=document.querySelector('input[name=ts]:checked').value==='sel';
+ try{const j=await api('/api/run','POST',{algorithms,vm_ids,task_ids:sel?[...selTasks]:null});JOB=j.job_id;$('#rgo').disabled=true;$('#rstop').disabled=false;$('#rout').innerHTML='';poll()}catch(e){msg('rm',e.message)}}
+async function stopRun(){if(JOB){await api('/api/jobs/'+JOB+'/stop','POST');$('#rstat').textContent='Stopping after the current step…'}}
+async function poll(){if(PAGE!=='run')return;try{const s=await api('/api/jobs/'+JOB);$('#rbar').style.width=(100*s.progress)+'%';$('#rstat').textContent=s.status==='running'?`Running: ${s.current} · ${s.elapsed}s`:s.status;
+  if(s.status==='running')return setTimeout(poll,400);$('#rgo').disabled=false;$('#rstop').disabled=true;
+  if(s.status==='error')return msg('rm','Scheduling failed: '+s.error);if(s.status==='stopped')return msg('rm','Run stopped. Nothing was saved.','info');
+  const {runs}=await api('/api/batches/'+s.batch);$('#rout').innerHTML=`<div class="msg ok">Done. Results saved to history.</div>`+summaryTable(runs)+`<div style="margin-top:10px"><button class="btn" onclick="CUR=null;openBatch('${s.batch}','compare')">Open comparison</button> <button class="btn sec" onclick="openBatch('${s.batch}','results')">Open details</button></div>`}catch(e){msg('rm',e.message)}}
+function summaryTable(runs){const ks=['makespan_s','energy_kwh','utilization','sla_viol','throughput','wait_s','avg_exec_s'],bs={};ks.forEach(k=>bs[k]=runs.length>1?bestSet(runs,k):new Set());
+ const cell=(r,k,d)=>`<td class="${bs[k].has(r.algorithm)&&bs[k].size<runs.length?'best':''}">${fmt(r[k],d)}</td>`;
+ return `<div class="scroll" style="margin-top:10px"><table><tr><th>Algorithm</th><th>Makespan (s)</th><th>Energy (kWh)</th><th>Utilization %</th><th>SLA viol. %</th><th>Throughput (t/s)</th><th>Avg wait (s)</th><th>Avg exec (s)</th><th>Decision time (ms)</th></tr>
+ ${runs.map(r=>`<tr><td>${esc(r.algorithm)}</td>${cell(r,'makespan_s',2)}${cell(r,'energy_kwh',5)}${cell(r,'utilization',2)}${cell(r,'sla_viol',2)}${cell(r,'throughput',3)}${cell(r,'wait_s',3)}${cell(r,'avg_exec_s',3)}<td>${fmt(r.runtime_ms,1)}</td></tr>`).join('')}</table></div>
+ ${runs.length>1?'<div class="mu" style="font-size:11px">Green = best for this metric in this run (lower is better except utilization and throughput). Ties are not highlighted.</div>':''}${runs[0].notes?`<div class="msg info">${esc(runs[0].notes)}</div>`:''}`}
+let CUR=null;function openBatch(b,p){CUR=b;go(p)}
+/* ---------- results ---------- */
+async function results(){const {batches:B}=await api('/api/batches');
+ $('#main').innerHTML=head('Results & History','Every run is saved in SQLite')+`<div id="xm"></div><div class="grid" style="grid-template-columns:330px 1fr"><div class="card"><h3>Run history</h3><div class="scroll" style="max-height:620px">${B.map(b=>`<div class="card" style="padding:10px;margin-bottom:8px;cursor:pointer;${b.batch_id===CUR?'border-color:var(--pri)':''}" onclick="openBatch('${b.batch_id}','results')"><b>${esc(b.created)}</b><div class="mu" style="font-size:12px">${b.runs.map(r=>esc(r.algorithm)).join(', ')}<br>${b.n_tasks} tasks · ${b.n_vms} VMs</div></div>`).join('')||'<div class="mu">No runs yet.</div>'}</div></div><div id="rd"><div class="card mu">Select a run on the left.</div></div></div>`;
+ if(CUR&&B.some(b=>b.batch_id===CUR))showBatch(CUR);else if(B.length){CUR=B[0].batch_id;showBatch(CUR)}}
+async function showBatch(b){const {runs}=await api('/api/batches/'+b);
+ $('#rd').innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h3>Summary · ${esc(runs[0].created)}</h3><div><button class="btn sm sec" onclick="exportCsv({batch_id:'${b}'})">Export comparison CSV</button> <button class="btn sm red" onclick="delBatch('${b}')">Delete run</button></div></div>${summaryTable(runs)}</div>
+ <div class="card" style="margin-top:14px"><h3>Allocation details</h3><div class="row"><div><label>Algorithm</label><select id="ra" onchange="showRun(this.value)">${runs.map(r=>`<option value="${r.run_id}">${esc(r.algorithm)}</option>`).join('')}</select></div><div style="flex:0"><button class="btn sec" onclick="exportCsv({run_id:+$('#ra').value})">Export allocation CSV</button></div></div><div id="rdd"></div></div>`;showRun(runs[0].run_id)}
+async function showRun(id){const j=await api('/api/runs/'+id),al=j.allocation;
+ $('#rdd').innerHTML=`<h3 style="margin-top:14px">Utilization per VM</h3>${j.vm_usage.map(v=>`<div class="bar"><div class="n">${esc(v.vm)} · ${v.tasks} tasks</div><div class="t"><div class="f" style="width:${Math.min(100,v.util)}%"></div></div><div class="x">${fmt(v.util,1)}%</div></div>`).join('')}
+ <h3 style="margin-top:14px">Scheduling timeline (first ${Math.min(al.length,200)} tasks · red = missed deadline)</h3>${gantt(al.slice(0,200),j.vm_usage.map(v=>v.vm))}
+ <h3 style="margin-top:14px">Task → VM allocation</h3><div class="scroll"><table><tr><th>Task</th><th>VM</th><th>Start</th><th>Finish</th><th>Wait</th><th>Exec</th><th>Deadline</th><th>SLA</th></tr>${al.map(a=>`<tr><td>${esc(a.task)}</td><td>${esc(a.vm)}</td><td>${fmt(a.start,2)}</td><td>${fmt(a.finish,2)}</td><td>${fmt(a.wait,2)}</td><td>${fmt(a.exec,2)}</td><td>${fmt(a.deadline,2)}</td><td><span class="pill ${a.violated?'r':'g'}">${a.violated?'violated':'met'}</span></td></tr>`).join('')}</table></div>`}
+function gantt(al,vmNames){if(!al.length)return'';const t0=Math.min(...al.map(a=>a.start)),t1=Math.max(...al.map(a=>a.finish)),W=900,L=70,rh=22,H=vmNames.length*rh+24,x=t=>L+(t-t0)/(t1-t0||1)*(W-L-10);
+ return `<div style="overflow-x:auto"><svg width="${W}" height="${H}">${vmNames.map((v,i)=>`<text x="2" y="${i*rh+15}">${esc(v)}</text><line x1="${L}" x2="${W-10}" y1="${i*rh+rh}" y2="${i*rh+rh}" stroke="#24336a"/>`).join('')}
+ ${al.map(a=>{const i=vmNames.indexOf(a.vm);return `<rect x="${x(a.start)}" y="${i*rh+3}" width="${Math.max(1.5,x(a.finish)-x(a.start))}" height="${rh-7}" fill="${a.violated?'#ef4444':'#3b82f6'}" opacity=".85"><title>${esc(a.task)}: ${fmt(a.start,1)}–${fmt(a.finish,1)}s</title></rect>`}).join('')}
+ <text x="${L}" y="${H-4}">${fmt(t0,0)}s</text><text x="${W-40}" y="${H-4}">${fmt(t1,0)}s</text></svg></div>`}
+async function exportCsv(b){try{const j=await api('/api/export','POST',b);msg('xm','Saved '+j.rows+' rows to: '+j.path,'ok')}catch(e){msg('xm',e.message)}}
+async function delBatch(b){if(confirm('Delete this run from history?')){await api('/api/batches/'+b,'DELETE');CUR=null;results()}}
+/* ---------- compare ---------- */
+async function compare(){const {batches:B}=await api('/api/batches');const C=B.filter(b=>b.runs.length>1);
+ if(!C.length){$('#main').innerHTML=head('Algorithm Comparison')+'<div class="card"><div class="msg info">No comparison data yet. On <b>Run Scheduling</b>, tick two or more algorithms and run.</div></div>';return}
+ if(!CUR||!C.some(b=>b.batch_id===CUR))CUR=C[0].batch_id;const b=C.find(b=>b.batch_id===CUR),runs=b.runs;
+ const M=[['makespan_s','Makespan (s) – lower is better',' s',2],['energy_kwh','Energy (kWh) – lower is better',' kWh',5],['utilization','Resource utilization (%) – higher is better',' %',2],['sla_viol','SLA violation rate (%) – lower is better',' %',2],['throughput','Throughput (tasks/s) – higher is better','',3],['wait_s','Average waiting time (s) – lower is better',' s',3]];
+ const wins={};M.forEach(([k])=>{const s=bestSet(runs,k);if(s.size<runs.length)s.forEach(a=>wins[a]=(wins[a]||0)+1)});
+ $('#main').innerHTML=head('Algorithm Comparison','Computed from the selected saved run only; green = best for that metric (ties not highlighted)')+`<div id="xm"></div><div class="row" style="margin-bottom:12px"><div style="max-width:420px"><label>Run</label><select onchange="CUR=this.value;compare()">${C.map(c=>`<option value="${c.batch_id}" ${c.batch_id===CUR?'selected':''}>${esc(c.created)} · ${c.n_tasks} tasks · ${c.runs.length} algorithms</option>`).join('')}</select></div><div style="flex:0"><button class="btn sec" onclick="exportCsv({batch_id:'${CUR}'})">Export CSV</button></div></div>
+ <div class="card">${summaryTable(runs)}</div>
+ <div class="card" style="margin-top:14px"><h3>Metrics won (strictly best, ties excluded)</h3>${runs.map(r=>`<span class="pill ${wins[r.algorithm]?'g':''}" style="margin-right:6px">${esc(r.algorithm)}: ${wins[r.algorithm]||0} of ${M.length}</span>`).join('')}</div>
+ <div class="grid g2" style="margin-top:14px">${M.map(([k,t,u,d])=>`<div class="card"><h3>${t}</h3>${bars(runs,k,u,d)}</div>`).join('')}</div>
+ <div class="msg info" style="margin-top:14px">Results come from one workload. Small differences between algorithms may not be significant; compare several workloads before drawing conclusions.</div>`}
+/* ---------- boot ---------- */
+(async()=>{try{const t=sessionStorage.getItem('cf');if(t){TOKEN=t;const j=await api('/api/me');USER=j.user;enter()}}catch(e){TOKEN=null}})();
+</script></body></html>
