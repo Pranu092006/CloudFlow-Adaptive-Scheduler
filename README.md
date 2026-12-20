@@ -89,6 +89,8 @@ flowchart TD
 
 ---
 
+---
+
 ## Application Screenshots
 
 ### Login Page
@@ -100,8 +102,5 @@ flowchart TD
 ### Task Management
 ![Task Management](screenshots/tasks.png)
 
-### Virtual Machine Management
-![Virtual Machines](screenshots/virtual-machines.png)
-
-### Algorithm Comparison
-![Algorithm Comparison](screenshots/algorithm-comparison.png)
+### Scheduling Results
+![Scheduling Results](screenshots/results.png)
